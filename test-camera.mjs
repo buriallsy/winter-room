@@ -1,0 +1,20 @@
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+let onResults, constraints, points=[];
+globalThis.performance={now:()=>5000};globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
+globalThis.window={devicePixelRatio:1,matchMedia:()=>({matches:true}),getComputedStyle:()=>({objectFit:'contain'}),GestureMotion:{FingerCircleTracker:class{reset(){}add(){}}},Hands:class{setOptions(){}onResults(fn){onResults=fn;}}};
+globalThis.document={};Object.defineProperty(globalThis,'navigator',{value:{mediaDevices:{async getUserMedia(c){constraints=c;return{getTracks:()=>[]};}}}});
+const ctx={clearRect(){points=[];},save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},arc(x,y){points.push([x,y]);},fill(){}};
+const canvas={width:90,height:160,getBoundingClientRect:()=>({width:90,height:160}),getContext:()=>ctx};
+const video={pause(){},async play(){},videoWidth:640,videoHeight:480,readyState:2,currentTime:0};
+const source=await readFile(new URL('./gestures.js',import.meta.url),'utf8');
+const {createGestureController}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const controller=createGestureController({video,overlay:canvas});await controller.start();
+assert.deepEqual(constraints.video,{facingMode:'user'},'portrait camera should not request a crop-shaped resolution');
+const landmarks=Array.from({length:21},()=>({x:.2,y:.25}));
+function verify(width,height,expectedX,expectedY){video.videoWidth=width;video.videoHeight=height;onResults({multiHandLandmarks:[landmarks]});assert(Math.abs(points[0][0]-expectedX)<.001);assert(Math.abs(points[0][1]-expectedY)<.001);}
+verify(640,480,72,63.125);verify(480,640,72,50);verify(720,1280,72,40);
+controller.stop();
+const css=await readFile(new URL('./style.css',import.meta.url),'utf8');
+assert.match(css,/@media \(max-width:650px\) and \(orientation:portrait\)\{[^}]*\}[^}]*\.camera-view video\{object-fit:contain\}/s);
+console.log('Portrait camera native constraints and full-frame overlay alignment: PASS');

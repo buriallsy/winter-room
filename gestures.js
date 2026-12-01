@@ -108,7 +108,7 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
     drawHands(found);
     if (!found.length) {
       // A missing frame breaks a pending hold; a short tracking dropout must
-      // not count toward a continuous two-hand gesture.
+      // not count toward a continuous open-hand gesture.
       openStart = 0; heartStart = 0; fistStart = 0;
       if (now - lastSeen > 350) resetRecognition();
       return;
@@ -124,11 +124,9 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
       return;
     }
     heartStart = 0; heartFired = false;
-    // Do not treat joined fingertips, including an emerging heart gesture, as two open palms.
-    const handSize = found.length >= 2 ? Math.max(distance(found[0][0], found[0][9]), distance(found[1][0], found[1][9]), .04) : .04;
-    const bothOpen = canRecognize('gifts') && found.length >= 2 && openHand(found[0]) && openHand(found[1]) &&
-      distance(found[0][0], found[1][0]) > handSize && distance(found[0][8], found[1][8]) > .55 * handSize;
-    if (bothOpen) {
+    // Either open palm works; heart gestures are checked first.
+    const anyOpen = canRecognize('gifts') && found.some(openHand);
+    if (anyOpen) {
       if (!openStart) openStart = now;
       if (!openFired && now - openStart >= 800 && tell('gifts', now)) openFired = true;
       fistStart = 0; fistFired = false; tracker?.reset();
@@ -182,7 +180,7 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
       }
       const portraitCamera = window.matchMedia?.('(max-width: 650px) and (orientation: portrait)')?.matches ?? false;
       const acquired = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: portraitCamera ? 720 : 1280 }, height: { ideal: portraitCamera ? 1280 : 720 } }, audio: false
+        video: portraitCamera ? { facingMode: 'user' } : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
       });
       if (thisRun !== runId) { acquired.getTracks().forEach(track => track.stop()); return; }
       stream = acquired; video.srcObject = stream; await video.play();

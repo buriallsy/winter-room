@@ -1,6 +1,6 @@
 import * as THREE from './three.module.js';
 import { createRoom } from './room.js?v=winter-fist-pink-20261201';
-import { createGestureController } from './gestures.js?v=winter-gift-guard-20261201';
+import { createGestureController } from './gestures.js?v=winter-camera-palm-20261201';
 import { createSceneEditor } from './editor.js?v=winter-wider-windows-20261201';
 
 const roomCanvas = document.querySelector('#room');
@@ -36,7 +36,7 @@ setStage(0);
 let cameraStarting = false;
 // Gesture actions only advance from their corresponding previous step.
 const canGesture = action => action === 'lights' ? stage >= 1 :
-  action === 'gifts' ? stage >= 2 : action === 'deer' ? stage >= 3 : true;
+  action === 'gifts' ? stage === 2 : action === 'deer' ? stage >= 3 : true;
 const gestures = createGestureController({
   canRecognize: canGesture,
   video: document.querySelector('#webcam'),
@@ -63,7 +63,7 @@ function stopCamera() {
 cameraToggle.addEventListener('click', async () => {
   if (gestures.active || cameraStarting) { stopCamera(); return; }
   cameraStarting = true; cameraToggle.disabled = true;
-  instructions.textContent = '画圈：树 · 握拳：灯 · 双手张开保持片刻：礼物 · 脸旁单手半心或双手比心：小鹿和小猫';
+  instructions.textContent = '画圈：树 · 握拳：灯 · 单手或双手张开保持片刻：礼物 · 脸旁单手半心或双手比心：小鹿和小猫';
   try { await gestures.start(); if (gestures.active) cameraToggle.textContent = '关闭手势'; }
   catch { cameraPanel.classList.remove('is-active'); }
   finally { cameraStarting = false; cameraToggle.disabled = false; cameraToggle.textContent = gestures.active ? '关闭手势' : '开启手势'; }

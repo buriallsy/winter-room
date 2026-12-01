@@ -84,6 +84,6 @@ body{display:block;padding:0}
 /* A compact portrait camera on portrait phones, preserving the room as the focus. */
 @media (max-width:650px) and (orientation:portrait){
   .camera{width:clamp(94px,25vw,110px);aspect-ratio:9/16}
-  .camera-view video{object-fit:cover}
+  .camera-view video{object-fit:contain}
   .camera-top{justify-content:flex-end}.camera-top span,.camera p{display:none}
 }
