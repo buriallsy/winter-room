@@ -78,9 +78,10 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
     }
     ctx.clearRect(0, 0, width, height);
     if (!video.videoWidth || !video.videoHeight) return;
-    // Match the centered, mirrored video element with object-fit: contain.
+    // Match the centered, mirrored video using its actual fit mode.
     const sourceW = video.videoWidth, sourceH = video.videoHeight;
-    const scale = Math.min(width / sourceW, height / sourceH);
+    const fit = window.getComputedStyle?.(video)?.objectFit;
+    const scale = (fit === 'cover' ? Math.max : Math.min)(width / sourceW, height / sourceH);
     const drawW = sourceW * scale, drawH = sourceH * scale;
     const offsetX = (width - drawW) / 2, offsetY = (height - drawH) / 2;
     const point = p => ({ x: offsetX + (1 - p.x) * drawW, y: offsetY + p.y * drawH });

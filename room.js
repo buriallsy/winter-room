@@ -699,6 +699,29 @@ export function createRoom(THREE, canvas) {
   starCharm(1.63,2.72,litOrnaments);
   candyCane(2.58,1.22,litOrnaments);
   candyCane(1.18,2.12,litOrnaments);
+  // Cool white pixel snowflakes hang among the bows in varied sizes.
+  const snowflakeMat=mat(0xffffff,{emissive:0x9ebdce,emissiveIntensity:.12});
+  function snowflakeCharm(y,angle,diameter){
+    const group=new THREE.Group(),cells=new Set(),step=diameter/9;
+    const add=(x,y)=>cells.add(`${x},${y}`);
+    for(let n=-4;n<=4;n++){add(n,0);add(0,n);}
+    for(let n=-3;n<=3;n++){add(n,n);add(n,-n);}
+    const pixels=new THREE.InstancedMesh(cube,snowflakeMat,cells.size),part=new THREE.Object3D(),tint=new THREE.Color();
+    let i=0;
+    for(const cell of cells){
+      const [x,yy]=cell.split(',').map(Number);
+      part.position.set(x*step,yy*step,0);part.scale.set(step*1.04,step*1.04,.025);part.updateMatrix();
+      pixels.setMatrixAt(i,part.matrix);tint.setHex((Math.abs(x)+Math.abs(yy))%4===0?0xbcd9e4:0xf5faf8);pixels.setColorAt(i,tint);i++;
+    }
+    pixels.instanceMatrix.needsUpdate=true;pixels.instanceColor.needsUpdate=true;group.add(pixels);
+    box(group,ornamentGold,0,diameter*.5+.018,0,.014,.045,.012);
+    placeDecoration(group,y,angle,litOrnaments);
+  }
+  for(const [y,angle,size] of [
+    [3.40,2.15,.13],[3.18,1.22,.18],[2.76,1.18,.23],[2.55,2.88,.16],
+    [2.31,1.95,.14],[1.98,1.72,.25],[1.62,2.08,.15],[1.35,2.66,.19],
+    [1.05,1.35,.26],[.78,2.40,.14]
+  ])snowflakeCharm(y,angle,size);
   litOrnaments.visible=false;
 
   for(const [a,start] of [[1.90,3.12]]){

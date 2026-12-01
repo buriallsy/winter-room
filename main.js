@@ -1,6 +1,6 @@
 import * as THREE from './three.module.js';
-import { createRoom } from './room.js?v=winter-white-gifts-20261201';
-import { createGestureController } from './gestures.js?v=winter-phone-heart-20261201';
+import { createRoom } from './room.js?v=winter-snowflakes-20261201';
+import { createGestureController } from './gestures.js?v=winter-snowflakes-20261201';
 import { createSceneEditor } from './editor.js?v=winter-wider-windows-20261201';
 
 const roomCanvas = document.querySelector('#room');
