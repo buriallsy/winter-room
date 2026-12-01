@@ -1,6 +1,6 @@
 import * as THREE from './three.module.js';
-import { createRoom } from './room.js?v=winter-mobile-camera-gift-20261201';
-import { createGestureController } from './gestures.js?v=winter-camera-palm-20261201';
+import { createRoom } from './room.js?v=winter-performance-20261201';
+import { createGestureController } from './gestures.js?v=winter-performance-20261201';
 import { createSceneEditor } from './editor.js?v=winter-wider-windows-20261201';
 
 const roomCanvas = document.querySelector('#room');
@@ -35,8 +35,8 @@ document.querySelector('#reset').addEventListener('click', () => setStage(0));
 setStage(0);
 let cameraStarting = false;
 // Gesture actions only advance from their corresponding previous step.
-const canGesture = action => action === 'lights' ? stage >= 1 :
-  action === 'gifts' ? stage === 2 : action === 'deer' ? stage >= 3 : true;
+const canGesture = action => action === 'lights' ? stage === 1 :
+  action === 'gifts' ? stage === 2 : action === 'deer' ? stage === 3 : true;
 const gestures = createGestureController({
   canRecognize: canGesture,
   video: document.querySelector('#webcam'),

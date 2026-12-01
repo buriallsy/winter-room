@@ -17,14 +17,14 @@ function loadScript(src, isReady) {
 export function createGestureController({ video, overlay, onStatus = () => {}, onAction = () => {}, canRecognize = () => true }) {
   const ctx = overlay.getContext('2d');
   const bones = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-  let hands = null, stream = null, active = false, starting = false;
+  let hands = null, stream = null, active = false, starting = false, mobileMode = false;
   let runId = 0, raf = 0, lastVideo = -1, busy = false, tracker = null;
-  let fistStart = 0, fistFired = false, openStart = 0, openFired = false;
+  let fistStart = 0, fistFired = false, openStart = 0, openFired = false, openSamples = 0;
   let heartStart = 0, heartFired = false;
   let lastSeen = 0, lastAction = 0;
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const resetRecognition = () => {
-    fistStart = 0; fistFired = false; openStart = 0; openFired = false;
+    fistStart = 0; fistFired = false; openStart = 0; openFired = false; openSamples = 0;
     heartStart = 0; heartFired = false;
     tracker?.reset();
   };
@@ -109,18 +109,18 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
     if (!found.length) {
       // A missing frame breaks a pending hold; a short tracking dropout must
       // not count toward a continuous open-hand gesture.
-      openStart = 0; heartStart = 0; fistStart = 0;
-      if (now - lastSeen > 350) resetRecognition();
+      openStart = 0; openSamples = 0; heartStart = 0; fistStart = 0;
+      if (now - lastSeen > (mobileMode ? 1000 : 350)) resetRecognition();
       return;
     }
-    if (lastSeen && now - lastSeen > 350) resetRecognition();
+    if (lastSeen && now - lastSeen > (mobileMode ? 1000 : 350)) resetRecognition();
     lastSeen = now;
     const singleHeart = found.length === 1 && halfHeartGesture(found[0]);
     const heart = canRecognize('deer') && ((found.length >= 2 && heartGesture(found[0], found[1])) || singleHeart);
     if (heart) {
       if (!heartStart) heartStart = now;
       if (!heartFired && now - heartStart >= (singleHeart ? 650 : 450) && tell('deer', now)) heartFired = true;
-      openStart = 0; openFired = false; fistStart = 0; fistFired = false; tracker?.reset();
+      openStart = 0; openFired = false; openSamples = 0; fistStart = 0; fistFired = false; tracker?.reset();
       return;
     }
     heartStart = 0; heartFired = false;
@@ -128,11 +128,12 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
     const anyOpen = canRecognize('gifts') && found.some(openHand);
     if (anyOpen) {
       if (!openStart) openStart = now;
-      if (!openFired && now - openStart >= 800 && tell('gifts', now)) openFired = true;
+      openSamples++;
+      if (!openFired && openSamples >= 3 && now - openStart >= 800 && tell('gifts', now)) openFired = true;
       fistStart = 0; fistFired = false; tracker?.reset();
       return;
     }
-    openStart = 0; openFired = false;
+    openStart = 0; openFired = false; openSamples = 0;
     const p = found[0];
     const palm = Math.max(distance(p[0], p[9]), .04);
     // A fist needs a curled index and at least two other curled fingers. This
@@ -168,16 +169,23 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
     onStatus('正在加载手势识别…');
     try {
       await Promise.all([
-        loadScript('./gesture_motion.js', () => !!window.GestureMotion),
+        loadScript('./gesture_motion.js?v=winter-performance-20261201', () => !!window.GestureMotion),
         loadScript(`${MEDIAPIPE_ROOT}hands.js`, () => !!window.Hands),
       ]);
       if (thisRun !== runId) return;
       tracker = new window.GestureMotion.FingerCircleTracker();
+      mobileMode = window.matchMedia?.('(hover: none), (pointer: coarse)')?.matches ?? false;
       if (!hands) {
         hands = new window.Hands({ locateFile: file => MEDIAPIPE_ROOT + file });
-        hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: .55, minTrackingConfidence: .55 });
         hands.onResults(processHands);
       }
+      let maxHands = mobileMode && !canRecognize('deer') ? 1 : 2;
+      hands.setOptions({ maxNumHands: maxHands, modelComplexity: mobileMode ? 0 : 1, minDetectionConfidence: .55, minTrackingConfidence: .55 });
+      // Keep the camera's full field of view. Only the input sent to the hand
+      // model is downsampled, with the original aspect ratio unchanged.
+      const inputCanvas = mobileMode ? document.createElement('canvas') : null;
+      const inputContext = inputCanvas?.getContext('2d', { alpha: false });
+      let lastInferenceStart = -Infinity, lastInferenceEnd = -Infinity;
       const portraitCamera = window.matchMedia?.('(max-width: 650px) and (orientation: portrait)')?.matches ?? false;
       const acquired = await navigator.mediaDevices.getUserMedia({
         video: portraitCamera ? { facingMode: 'user' } : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
@@ -189,15 +197,29 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
       onStatus('摄像头已开启，食指画圈召唤圣诞树');
       const loop = async () => {
         if (!active || thisRun !== runId) return;
+        const now = performance.now();
+        if (mobileMode && (now - lastInferenceStart < 67 || now - lastInferenceEnd < 35)) {
+          raf = requestAnimationFrame(loop); return;
+        }
         if (!busy && video.readyState >= 2 && video.currentTime !== lastVideo) {
-          busy = true; lastVideo = video.currentTime;
-          try { await hands.send({ image: video }); }
-          catch (error) {
+          busy = true; lastVideo = video.currentTime; lastInferenceStart = now;
+          const desiredHands = mobileMode && !canRecognize('deer') ? 1 : 2;
+          if (desiredHands !== maxHands) { maxHands = desiredHands; hands.setOptions({ maxNumHands: maxHands }); }
+          let input = video;
+          try {
+            if (inputContext && video.videoWidth && video.videoHeight) {
+              const scale = Math.min(1, 480 / Math.max(video.videoWidth, video.videoHeight));
+              const width = Math.max(1, Math.round(video.videoWidth * scale)), height = Math.max(1, Math.round(video.videoHeight * scale));
+              if (inputCanvas.width !== width || inputCanvas.height !== height) { inputCanvas.width = width; inputCanvas.height = height; }
+              inputContext.drawImage(video, 0, 0, width, height); input = inputCanvas;
+            }
+            await hands.send({ image: input });
+          } catch (error) {
             if (active && thisRun === runId) {
               stop(); onStatus('手势识别失败，请检查网络后重试');
               console.warn('Hand tracking failed:', error);
             }
-          } finally { busy = false; }
+          } finally { busy = false; lastInferenceEnd = performance.now(); }
         }
         if (active && thisRun === runId) raf = requestAnimationFrame(loop);
       };

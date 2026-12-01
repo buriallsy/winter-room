@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 let onResults, constraints, points=[];
 globalThis.performance={now:()=>5000};globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
 globalThis.window={devicePixelRatio:1,matchMedia:()=>({matches:true}),getComputedStyle:()=>({objectFit:'contain'}),GestureMotion:{FingerCircleTracker:class{reset(){}add(){}}},Hands:class{setOptions(){}onResults(fn){onResults=fn;}}};
-globalThis.document={};Object.defineProperty(globalThis,'navigator',{value:{mediaDevices:{async getUserMedia(c){constraints=c;return{getTracks:()=>[]};}}}});
+globalThis.document={createElement:()=>({getContext:()=>({drawImage(){}})})};Object.defineProperty(globalThis,'navigator',{value:{mediaDevices:{async getUserMedia(c){constraints=c;return{getTracks:()=>[]};}}}});
 const ctx={clearRect(){points=[];},save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},arc(x,y){points.push([x,y]);},fill(){}};
 const canvas={width:90,height:160,getBoundingClientRect:()=>({width:90,height:160}),getContext:()=>ctx};
 const video={pause(){},async play(){},videoWidth:640,videoHeight:480,readyState:2,currentTime:0};

@@ -1,0 +1,20 @@
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+let now=5000,scheduled,optionCalls=[],sends=[],draws=[],stage=0;
+globalThis.performance={now:()=>now};globalThis.requestAnimationFrame=fn=>(scheduled=fn,1);globalThis.cancelAnimationFrame=()=>{};
+const input={width:0,height:0,getContext:()=>({drawImage(...args){draws.push(args)}})};
+globalThis.document={createElement(type){assert.equal(type,'canvas');return input;}};
+class Hands{setOptions(o){optionCalls.push(o)}onResults(fn){this.results=fn}async send(o){sends.push(o.image);now+=80;}}
+globalThis.window={devicePixelRatio:1,matchMedia:()=>({matches:true}),GestureMotion:{FingerCircleTracker:class{reset(){}add(){}}},Hands};
+Object.defineProperty(globalThis,'navigator',{value:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop(){}}]})}}});
+const overlay={width:90,height:160,getBoundingClientRect:()=>({width:90,height:160}),getContext:()=>({clearRect(){},save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},arc(){},fill(){}})};
+const video={pause(){},play:async()=>{},videoWidth:720,videoHeight:1280,readyState:2,currentTime:0};
+const source=await readFile(new URL('./gestures.js',import.meta.url),'utf8');
+const {createGestureController}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const controller=createGestureController({video,overlay,canRecognize:a=>a!=='deer'||stage>=3});await controller.start();
+assert.equal(optionCalls[0].modelComplexity,0);assert.equal(optionCalls[0].maxNumHands,1);
+await scheduled();assert.equal(sends.length,1);assert.equal(sends[0],input);assert.equal(input.width,270);assert.equal(input.height,480);
+video.currentTime=1;await scheduled();assert.equal(sends.length,1,'yield to rendering after inference');
+now+=40;stage=3;await scheduled();assert.equal(sends.length,2);assert.equal(optionCalls.at(-1).maxNumHands,2,'two hands enabled for heart');
+assert.equal(draws.length,2);assert.equal(draws[0][0],video);controller.stop();
+console.log('Mobile model, proportional input, scheduling and two-hand transition: PASS');

@@ -1,6 +1,7 @@
 import { GLTFLoader } from './loaders/GLTFLoader.js';
 // Voxel cabin. Rendering and staged objects are owned by this module.
 export function createRoom(THREE, canvas) {
+  const mobilePerformance = window.matchMedia?.('(hover: none), (pointer: coarse)')?.matches ?? (window.innerWidth <= 650);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x718ca6);
   const renderer = new THREE.WebGLRenderer({canvas, antialias: false, alpha:false, powerPreference:'high-performance'});
@@ -857,6 +858,7 @@ export function createRoom(THREE, canvas) {
   innerGeometry.setAttribute('color',new THREE.BufferAttribute(innerColors,3).setUsage(THREE.DynamicDrawUsage));
   const innerMaterial=new THREE.PointsMaterial({size:.043,sizeAttenuation:true,vertexColors:true,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
   geometries.push(innerGeometry);materials.push(innerMaterial);treeBulbs.add(new THREE.Points(innerGeometry,innerMaterial));
+  let lastBulbUpdate=-Infinity,lastSocketProgress=-1;
   function updateTreeLights(progress,now,growing){
     for(const leader of lightLeaders){
       leader.points.visible=growing && progress>.002 && progress<.995;
@@ -903,13 +905,22 @@ export function createRoom(THREE, canvas) {
     }
     for(const item of stringBaubles)item.holder.visible=progress>=item.t;
     for(const {sprite,t} of glimmers)sprite.visible=progress>=t;
-    for(let i=0;i<bulbs.length;i++){
-      const item=bulbs[i],visible=progress>=item.t;
-      const size=visible?item.size*(.92+.08*Math.sin(now*.004+item.phase)):0;
-      bulbPart.position.set(item.x,item.y-.030,item.z);bulbPart.scale.setScalar(size);bulbPart.updateMatrix();bulbMeshes.setMatrixAt(i,bulbPart.matrix);
-      socketPart.position.set(item.x,item.y-.012,item.z);socketPart.scale.set(visible?.009:0,visible?.024:0,visible?.009:0);socketPart.updateMatrix();socketMeshes.setMatrixAt(i,socketPart.matrix);
+    const revealChanged=progress!==lastSocketProgress;
+    const updateBulbs=revealChanged || !mobilePerformance || now-lastBulbUpdate>=100;
+    if(updateBulbs || revealChanged){
+      for(let i=0;i<bulbs.length;i++){
+        const item=bulbs[i],visible=progress>=item.t;
+        if(updateBulbs){
+          const size=visible?item.size*(.92+.08*Math.sin(now*.004+item.phase)):0;
+          bulbPart.position.set(item.x,item.y-.030,item.z);bulbPart.scale.setScalar(size);bulbPart.updateMatrix();bulbMeshes.setMatrixAt(i,bulbPart.matrix);
+        }
+        if(revealChanged){
+          socketPart.position.set(item.x,item.y-.012,item.z);socketPart.scale.set(visible?.009:0,visible?.024:0,visible?.009:0);socketPart.updateMatrix();socketMeshes.setMatrixAt(i,socketPart.matrix);
+        }
+      }
+      if(updateBulbs){bulbMeshes.instanceMatrix.needsUpdate=true;lastBulbUpdate=now;}
+      if(revealChanged){socketMeshes.instanceMatrix.needsUpdate=true;lastSocketProgress=progress;}
     }
-    bulbMeshes.instanceMatrix.needsUpdate=true;socketMeshes.instanceMatrix.needsUpdate=true;
   }
   // Three intertwined trails connect square particles into luminous filaments.
   // They are attached to the tree, so manual positioning moves the effect too.
@@ -931,9 +942,10 @@ export function createRoom(THREE, canvas) {
   const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
   let lastGrowth=-1;
   function updateFirGrowth(progress, growing){
-    if(progress!==lastGrowth){
+    const leafProgress=mobilePerformance && progress<1?Math.floor(progress*60)/60:progress;
+    if(leafProgress!==lastGrowth){
       for(let i=0;i<leaves.length;i++){
-        const leaf=leaves[i], amount=smooth(leaf.start,leaf.start+.13,progress);
+        const leaf=leaves[i], amount=smooth(leaf.start,leaf.start+.13,leafProgress);
         if(amount<=0){ob.position.set(0,0,0);ob.scale.setScalar(0);}
         else {
           const angle=leaf.a-(1-amount)*.42;
@@ -944,13 +956,13 @@ export function createRoom(THREE, canvas) {
         ob.rotation.set(0,0,0);ob.updateMatrix();foliage.setMatrixAt(i,ob.matrix);
       }
       foliage.instanceMatrix.needsUpdate=true;
-      const stem=smooth(0,.18,progress);trunk.scale.y=.84*stem;trunk.position.y=.42*stem;
+      const stem=smooth(0,.18,leafProgress);trunk.scale.y=.84*stem;trunk.position.y=.42*stem;
       for(const ornament of ornaments.children){
         const start=.055+.72*Math.max(0,Math.min(1,(ornament.position.y-treeBottom)/treeHeight));
-        ornament.scale.setScalar(smooth(start,start+.16,progress));
+        ornament.scale.setScalar(smooth(start,start+.16,leafProgress));
       }
-      topper.scale.setScalar(smooth(.82,.98,progress));
-      lastGrowth=progress;
+      topper.scale.setScalar(smooth(.82,.98,leafProgress));
+      lastGrowth=leafProgress;
     }
     spiralTrails.visible=growing && progress>.008 && progress<.995;
     if(!spiralTrails.visible)return;
@@ -1054,7 +1066,7 @@ export function createRoom(THREE, canvas) {
   catTexture.colorSpace=THREE.SRGBColorSpace;catTexture.magFilter=THREE.NearestFilter;
   catTexture.minFilter=THREE.NearestFilter;catTexture.repeat.set(.1,1/7);textures.push(catTexture);
   const catMaterial=new THREE.SpriteMaterial({map:catTexture,color:0x606060,transparent:true,alphaTest:.08,depthWrite:false});materials.push(catMaterial);
-  const cat=new THREE.Group();cat.position.set(-.35,.02,-1.30);room.add(cat);
+  const cat=new THREE.Group();cat.position.set(-.15,.02,-1.46);room.add(cat);
   const catSprite=new THREE.Sprite(catMaterial);catSprite.center.set(.5,0);catSprite.scale.set(2.35,2.35,1);cat.add(catSprite);
   cat.visible=false;
   // Pixel plush cat bed: a raised pink bolster around a soft white cushion.
@@ -1086,7 +1098,28 @@ export function createRoom(THREE, canvas) {
     else{column=4+Math.floor((time-10)*2)%2;row=1;}
     catTexture.offset.set(column/10,1-(row+1)/7);
   }
-  let target=0,treeProgress=0,lightProgress=0,giftProgress=0,deerProgress=0,last=performance.now(),frame=0;
+  // Batch only stationary voxels within their existing parent. Their material,
+  // local transforms, visibility, animation and editor movement remain intact.
+  function batchStaticVoxels(parent){
+    const batches=new Map();
+    for(const child of parent.children){
+      if(!child.isMesh || child.isInstancedMesh || child.geometry!==cube)continue;
+      const key=child.material.uuid+':'+child.castShadow+':'+child.receiveShadow;
+      if(!batches.has(key))batches.set(key,[]);batches.get(key).push(child);
+    }
+    for(const boxes of batches.values()){
+      if(boxes.length<2)continue;
+      const batch=new THREE.InstancedMesh(cube,boxes[0].material,boxes.length);
+      batch.castShadow=boxes[0].castShadow;batch.receiveShadow=boxes[0].receiveShadow;
+      boxes.forEach((box,i)=>{box.updateMatrix();batch.setMatrixAt(i,box.matrix);});
+      batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();
+      parent.remove(...boxes);parent.add(batch);
+    }
+  }
+  for(const group of [treeSkirt,catBed,topper,wreath,chair,shelfContents])batchStaticVoxels(group);
+  for(const group of [...ornaments.children,...litOrnaments.children])batchStaticVoxels(group);
+  for(const gift of gifts.children){batchStaticVoxels(gift);for(const child of gift.children)if(child.isGroup)batchStaticVoxels(child);}
+  let target=0,treeProgress=0,lightProgress=0,giftProgress=0,deerProgress=0,last=performance.now(),frame=0,lightsWereActive=false;
   tree.scale.setScalar(.001);treeBulbs.visible=false;gifts.scale.setScalar(.001);deer.scale.setScalar(.001);
   let fovOffset=0;
   function resize(){const w=canvas.clientWidth||window.innerWidth,h=canvas.clientHeight||window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(h,1);
@@ -1096,10 +1129,13 @@ export function createRoom(THREE, canvas) {
     else if(camera.aspect<1.1){camera.fov=76;camera.lookAt(4.1,2.35,-3.15);}
     else {camera.fov=65;camera.lookAt(4.25,2.45,-3.15);}
     const mobile=window.matchMedia?.('(hover: none), (pointer: coarse)')?.matches ?? w<=650;
-    if(mobile){camera.translateZ(-.65);camera.fov+=3;}
+    if(mobile){camera.translateZ(-.35);camera.fov+=3;}else camera.translateZ(-.30);
     camera.fov=Math.max(25,Math.min(110,camera.fov+fovOffset));camera.updateProjectionMatrix();}
   function animate(now){
-    if(disposed)return;const dt=Math.min((now-last)/1000,.05);last=now;
+    if(disposed)return;
+    // Leave time for camera inference; 30fps retains smooth pixel animation.
+    if(mobilePerformance && now-last<30){frame=requestAnimationFrame(animate);return;}
+    const dt=Math.min((now-last)/1000,.05);last=now;
     const ease=(v,to,speed)=>v+(to-v)*(1-Math.exp(-dt*speed));
     updateDeer(dt);
     treeProgress=target>=1?Math.min(1,treeProgress+dt*.27):Math.max(0,treeProgress-dt*.85);
@@ -1107,7 +1143,9 @@ export function createRoom(THREE, canvas) {
     lightProgress=target>=2 && treeProgress>=.995?Math.min(1,lightProgress+dt/2.7):Math.max(0,lightProgress-dt*1.2);giftProgress=ease(giftProgress,target>=3 && treeReady?1:0,3);deerProgress=ease(deerProgress,target>=4 && treeReady?1:0,3);
     tree.visible=treeProgress>.005;tree.scale.set(1.25,1.20,1.25);
     updateFirGrowth(treeProgress,target>=1);
-    treeBulbs.visible=lightProgress>.001;updateTreeLights(lightProgress,now,target>=2);
+    treeBulbs.visible=lightProgress>.001;
+    if(lightProgress>0 || lightsWereActive)updateTreeLights(lightProgress,now,target>=2);
+    lightsWereActive=lightProgress>0;
     gifts.visible=giftProgress>.005;gifts.scale.setScalar(Math.max(.001,giftProgress));catBed.visible=giftProgress>.005;catBed.scale.setScalar(Math.max(.001,giftProgress));deer.visible=deerProgress>.005;deer.scale.setScalar(Math.max(.001,deerProgress));cat.visible=deerProgress>.005;cat.scale.setScalar(Math.max(.001,deerProgress));updateCat(now);deerHead.rotation.y=Math.sin(now*.0012)*.09;
     treeHalo.visible=lightProgress>.1;treeHalo.material.opacity=lightProgress*(.014+.003*Math.sin(now*.002));treeLight.position.set(tree.position.x-.6,2.6,tree.position.z+2.0);treeLight.intensity=lightProgress*2.4;treeFloorLight.position.set(tree.position.x-.65,.9,tree.position.z+1.85);treeFloorLight.intensity=lightProgress*1.25;giftLight.position.set(tree.position.x-.45,1.65,tree.position.z+1.65);giftLight.intensity=lightProgress*(1.25+.06*Math.sin(now*.0018));
     const candleFlicker=Math.sin(now*.006)*.13+Math.sin(now*.013)*.06;

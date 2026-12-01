@@ -6,7 +6,7 @@
   else root.GestureMotion = api;
 })(globalThis, function () {
   function analyzeCircle(samples) {
-    if (samples.length < 14) return null;
+    if (samples.length < 8) return null;
     const duration = samples.at(-1).time - samples[0].time;
     if (duration < 420 || duration > 4200) return null;
     const xs = samples.map(p => p.x), ys = samples.map(p => p.y);
@@ -34,7 +34,7 @@
     reset() { this.samples=[]; this.smoothed=null; this.lastAt=0; }
     add(x,y,time) {
       if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(time)) return null;
-      if (this.lastAt && time-this.lastAt > 420) this.reset();
+      if (this.lastAt && time-this.lastAt > 1000) this.reset();
       this.lastAt=time;
       if (time < this.cooldownUntil) return null;
       this.smoothed = this.smoothed ? {x:this.smoothed.x*.55+x*.45,y:this.smoothed.y*.55+y*.45} : {x,y};
