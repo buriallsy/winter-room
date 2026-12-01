@@ -1,5 +1,5 @@
 import * as THREE from './three.module.js';
-import { createRoom } from './room.js?v=winter-fist-pink-20261201';
+import { createRoom } from './room.js?v=winter-mobile-camera-gift-20261201';
 import { createGestureController } from './gestures.js?v=winter-camera-palm-20261201';
 import { createSceneEditor } from './editor.js?v=winter-wider-windows-20261201';
 

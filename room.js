@@ -1022,12 +1022,8 @@ export function createRoom(THREE, canvas) {
   present(-.15,1.06,.26,.20,.25,m.green,'gift_green_stripes.glb',-.17);
   present(.76,.94,.26,.30,.25,m.cream,'gift_gold_long.glb',.22);
   luxuryPresent(1.34,.55,.24,.18,.24,-.12);
-  // A paper gift bag brings in a different silhouette and small square handles.
-  const bag=new THREE.Group();bag.position.set(-.94,0,-.20);gifts.add(bag);
-  box(bag,m.red,0,.29,0,.33,.58,.21);
-  box(bag,m.pale,0,.53,.115,.31,.045,.02);
-  for(const x of [-.09,.09])box(bag,m.gold,x,.64,0,.028,.18,.03);
-  box(bag,m.gold,0,.73,0,.20,.03,.03);
+  // A small flat white-and-gold box sits to the left of the deer.
+  luxuryPresent(-.94,-.20,.34,.16,.27,-.10);
   // Hand-drawn pixel deer: it pauses, lowers its head and takes a few steps.
   const deer=new THREE.Group();deer.position.set(.72,.02,.05);room.add(deer);
   const deerFallback=new THREE.Group();deer.add(deerFallback);
@@ -1093,9 +1089,14 @@ export function createRoom(THREE, canvas) {
   let target=0,treeProgress=0,lightProgress=0,giftProgress=0,deerProgress=0,last=performance.now(),frame=0;
   tree.scale.setScalar(.001);treeBulbs.visible=false;gifts.scale.setScalar(.001);deer.scale.setScalar(.001);
   let fovOffset=0;
-  function resize(){const w=canvas.clientWidth||window.innerWidth,h=canvas.clientHeight||window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(h,1);if(camera.aspect<.8){camera.fov=w<=650?(camera.aspect<.44?76:70):93;camera.lookAt(4.1,2.35,-3.15);}
+  function resize(){const w=canvas.clientWidth||window.innerWidth,h=canvas.clientHeight||window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(h,1);
+    // Reset before each resize so orientation changes and editor adjustments do not accumulate movement.
+    camera.position.set(-1.86,2.65,4.98);
+    if(camera.aspect<.8){camera.fov=w<=650?(camera.aspect<.44?76:70):93;camera.lookAt(4.1,2.35,-3.15);}
     else if(camera.aspect<1.1){camera.fov=76;camera.lookAt(4.1,2.35,-3.15);}
     else {camera.fov=65;camera.lookAt(4.25,2.45,-3.15);}
+    const mobile=window.matchMedia?.('(hover: none), (pointer: coarse)')?.matches ?? w<=650;
+    if(mobile){camera.translateZ(-.65);camera.fov+=3;}
     camera.fov=Math.max(25,Math.min(110,camera.fov+fovOffset));camera.updateProjectionMatrix();}
   function animate(now){
     if(disposed)return;const dt=Math.min((now-last)/1000,.05);last=now;
