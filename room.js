@@ -943,14 +943,15 @@ export function createRoom(THREE, canvas) {
     box(fallback,m.gold,w*.13,h+.07,0,w*.19,.10,.09);
     loadModel('./assets/holiday/'+asset,g,model=>{keepVoxelPaletteCrisp(model);fitBox(model,w,h,d);},fallback);
   }
-  // Matte black presentation boxes with narrow metallic ribbons and stepped bows.
+  // Black and ivory presentation boxes with gold ribbons and stepped bows.
   const giftBlack=mat(0x18191b),giftLid=mat(0x29282a),giftEdge=mat(0x3a3431);
+  const giftWhite=mat(0xeee9e0),giftWhiteLid=mat(0xfff8eb),giftWhiteEdge=mat(0xd0c4b4);
   const giftGold=mat(0xc49b4d,{metalness:.45,roughness:.42}),giftGoldLight=mat(0xe6ca80,{metalness:.35,roughness:.4});
-  function luxuryPresent(x,z,w,h,d,rotation=0){
+  function luxuryPresent(x,z,w,h,d,rotation=0,ivory=false){
     const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;gifts.add(g);
-    box(g,giftBlack,0,h*.48,0,w,h*.96,d);
-    box(g,giftLid,0,h*.95,0,w*1.045,h*.10,d*1.045);
-    box(g,giftEdge,0,h*.99,0,w*1.03,.012,d*1.03);
+    box(g,ivory?giftWhite:giftBlack,0,h*.48,0,w,h*.96,d);
+    box(g,ivory?giftWhiteLid:giftLid,0,h*.95,0,w*1.045,h*.10,d*1.045);
+    box(g,ivory?giftWhiteEdge:giftEdge,0,h*.99,0,w*1.03,.012,d*1.03);
     for(const side of [-1,1]){
       box(g,giftGold,0,h*.48,side*(d*.5+.006),w*.105,h*.96,.012);
       box(g,giftGold,side*(w*.5+.006),h*.48,0,.012,h*.96,d*.105);
@@ -969,7 +970,7 @@ export function createRoom(THREE, canvas) {
   }
   present(-.86,.22,.43,.48,.43,m.red,'gift_red_gold.glb',-.12);
   luxuryPresent(-.41,.68,.56,.28,.44,.12);
-  luxuryPresent(.17,.52,.42,.57,.40,-.15);
+  luxuryPresent(.17,.52,.42,.57,.40,-.15,true);
   present(.68,.16,.37,.36,.38,m.red,'gift_red_gold.glb',.18);
   present(-.52,-.34,.33,.29,.31,m.blue,'gift_blue_dots.glb',.08);
   present(.39,-.36,.40,.27,.34,m.red,'gift_red_gold.glb',-.11);
@@ -981,7 +982,7 @@ export function createRoom(THREE, canvas) {
   present(.32,.99,.38,.16,.31,m.red,'gift_red_gold.glb',.08);
   present(-.15,1.06,.26,.20,.25,m.green,'gift_green_stripes.glb',-.17);
   present(.76,.94,.26,.30,.25,m.cream,'gift_gold_long.glb',.22);
-  luxuryPresent(1.34,.55,.24,.18,.24,-.12);
+  luxuryPresent(1.34,.55,.24,.18,.24,-.12,true);
   // A paper gift bag brings in a different silhouette and small square handles.
   const bag=new THREE.Group();bag.position.set(-.94,0,-.20);gifts.add(bag);
   box(bag,m.red,0,.29,0,.33,.58,.21);
