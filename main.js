@@ -1,6 +1,6 @@
 import * as THREE from './three.module.js';
 import { createRoom } from './room.js?v=winter-fist-pink-20261201';
-import { createGestureController } from './gestures.js?v=winter-fist-pink-20261201';
+import { createGestureController } from './gestures.js?v=winter-gift-guard-20261201';
 import { createSceneEditor } from './editor.js?v=winter-wider-windows-20261201';
 
 const roomCanvas = document.querySelector('#room');
@@ -34,7 +34,11 @@ buttons.forEach(button => button.addEventListener('click', () => setStage(Number
 document.querySelector('#reset').addEventListener('click', () => setStage(0));
 setStage(0);
 let cameraStarting = false;
+// Gesture actions only advance from their corresponding previous step.
+const canGesture = action => action === 'lights' ? stage >= 1 :
+  action === 'gifts' ? stage >= 2 : action === 'deer' ? stage >= 3 : true;
 const gestures = createGestureController({
+  canRecognize: canGesture,
   video: document.querySelector('#webcam'),
   overlay: document.querySelector('#overlay'),
   onStatus: text => {
@@ -43,8 +47,9 @@ const gestures = createGestureController({
     if (!gestures.active && !cameraStarting) cameraToggle.textContent = '开启手势';
   },
   onAction: action => {
+    if (!canGesture(action)) return;
     if (action === 'tree') setStage(Math.max(stage, 1));
-    if (action === 'lights' && stage >= 1) setStage(Math.max(stage, 2));
+    if (action === 'lights') setStage(Math.max(stage, 2));
     if (action === 'gifts') setStage(Math.max(stage, 3));
     if (action === 'deer') setStage(4);
     if (action === 'reset') setStage(0);
@@ -58,7 +63,7 @@ function stopCamera() {
 cameraToggle.addEventListener('click', async () => {
   if (gestures.active || cameraStarting) { stopCamera(); return; }
   cameraStarting = true; cameraToggle.disabled = true;
-  instructions.textContent = '画圈：树 · 握拳：灯 · 双手张开：礼物 · 脸旁单手半心或双手比心：小鹿和小猫';
+  instructions.textContent = '画圈：树 · 握拳：灯 · 双手张开保持片刻：礼物 · 脸旁单手半心或双手比心：小鹿和小猫';
   try { await gestures.start(); if (gestures.active) cameraToggle.textContent = '关闭手势'; }
   catch { cameraPanel.classList.remove('is-active'); }
   finally { cameraStarting = false; cameraToggle.disabled = false; cameraToggle.textContent = gestures.active ? '关闭手势' : '开启手势'; }

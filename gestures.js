@@ -14,7 +14,7 @@ function loadScript(src, isReady) {
   });
 }
 
-export function createGestureController({ video, overlay, onStatus = () => {}, onAction = () => {} }) {
+export function createGestureController({ video, overlay, onStatus = () => {}, onAction = () => {}, canRecognize = () => true }) {
   const ctx = overlay.getContext('2d');
   const bones = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
   let hands = null, stream = null, active = false, starting = false;
@@ -38,7 +38,7 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
     const extended = [8, 12, 16, 20].filter(i =>
       distance(p[i], p[0]) > distance(p[i - 2], p[0]) + palm * .12
     ).length;
-    return extended >= 3 && distance(p[4], p[8]) > palm * .45;
+    return extended === 4 && distance(p[4], p[8]) > palm * .45;
   }
   function heartGesture(a, b) {
     // Two paired fingertips form a top and bottom point; normalize x for camera aspect.
@@ -107,12 +107,16 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
     const found = result.multiHandLandmarks || [];
     drawHands(found);
     if (!found.length) {
+      // A missing frame breaks a pending hold; a short tracking dropout must
+      // not count toward a continuous two-hand gesture.
+      openStart = 0; heartStart = 0; fistStart = 0;
       if (now - lastSeen > 350) resetRecognition();
       return;
     }
+    if (lastSeen && now - lastSeen > 350) resetRecognition();
     lastSeen = now;
     const singleHeart = found.length === 1 && halfHeartGesture(found[0]);
-    const heart = (found.length >= 2 && heartGesture(found[0], found[1])) || singleHeart;
+    const heart = canRecognize('deer') && ((found.length >= 2 && heartGesture(found[0], found[1])) || singleHeart);
     if (heart) {
       if (!heartStart) heartStart = now;
       if (!heartFired && now - heartStart >= (singleHeart ? 650 : 450) && tell('deer', now)) heartFired = true;
@@ -121,11 +125,12 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
     }
     heartStart = 0; heartFired = false;
     // Do not treat joined fingertips, including an emerging heart gesture, as two open palms.
-    const bothOpen = found.length >= 2 && openHand(found[0]) && openHand(found[1]) &&
-      distance(found[0][8], found[1][8]) > .55 * Math.max(distance(found[0][0], found[0][9]), distance(found[1][0], found[1][9]), .04);
+    const handSize = found.length >= 2 ? Math.max(distance(found[0][0], found[0][9]), distance(found[1][0], found[1][9]), .04) : .04;
+    const bothOpen = canRecognize('gifts') && found.length >= 2 && openHand(found[0]) && openHand(found[1]) &&
+      distance(found[0][0], found[1][0]) > handSize && distance(found[0][8], found[1][8]) > .55 * handSize;
     if (bothOpen) {
       if (!openStart) openStart = now;
-      if (!openFired && now - openStart >= 450 && tell('gifts', now)) openFired = true;
+      if (!openFired && now - openStart >= 800 && tell('gifts', now)) openFired = true;
       fistStart = 0; fistFired = false; tracker?.reset();
       return;
     }
@@ -137,7 +142,7 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
     const folded = i => distance(p[i], p[0]) <= distance(p[i - 2], p[0]) + palm * .08;
     const fist = folded(8) && [12, 16, 20].filter(folded).length >= 2 &&
       distance(p[8], p[5]) < palm * 1.05 && Math.min(distance(p[4], p[8]), distance(p[4], p[12])) < palm * .70;
-    if (fist) {
+    if (fist && canRecognize('lights')) {
       if (!fistStart) fistStart = now;
       if (!fistFired && now - fistStart >= 500 && tell('lights', now)) fistFired = true;
       tracker?.reset();
