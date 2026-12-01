@@ -1,0 +1,88 @@
+:root{font-family:ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif;color:#f9e6c7;background:#130c0a;font-synthesis:none}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}button{font:inherit;cursor:pointer}.experience{height:100dvh;position:relative;overflow:hidden;background:#1a100b}#room{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#100a0745,transparent 18%,transparent 68%,#10090570)}.header{position:absolute;left:24px;right:24px;top:20px;display:flex;align-items:center;justify-content:space-between;text-shadow:0 2px 10px #000}.eyebrow,.intro,.controls-title .control-label{display:none}h1{font-family:Georgia,"Songti SC",serif;font-size:19px;letter-spacing:.16em;margin:0;font-weight:500}.quiet,.camera-button,.steps button{border:1px solid #c69b645e;background:#20130fc9;color:#ffe8c7;border-radius:6px;padding:9px 13px;transition:background .2s,border-color .2s}.quiet:hover,.steps button:hover{background:#593424dd}.controls{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:9px;background:#1b110dc9;border:1px solid #be8c5155;border-radius:10px;box-shadow:0 10px 30px #0007;backdrop-filter:blur(12px);max-width:calc(100vw - 24px)}.controls-title{display:contents}.controls-title p{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border-radius:20px;background:#21120bb5;color:#eed6b1;font-size:12px;margin:0}.camera-button{background:#d9a469;color:#321c10;border-color:#eac394;white-space:nowrap;font-weight:600}.steps{display:flex;gap:6px}.steps button{font-size:13px;white-space:nowrap}.steps button.active{background:#735138dc;border-color:#e3b878}.help{position:absolute;bottom:calc(100% + 39px);left:50%;transform:translateX(-50%);white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px #000;color:#f4ddbb;font-size:12px;margin:0}.camera{position:absolute;right:20px;bottom:100px;width:200px;border:1px solid #d1a27070;background:#211610e8;padding:9px;border-radius:8px;box-shadow:0 10px 30px #0009}.camera[hidden]{display:none}.camera-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin:0 2px 7px}.camera-top button{color:#f5e7d4;border:0;background:transparent;font-size:22px;line-height:1}.camera-view{position:relative;aspect-ratio:4/3;background:#141414;overflow:hidden;border-radius:4px}.camera-view video,.camera-view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.camera-view video{transform:scaleX(-1)}.camera p{font-size:11px;line-height:1.5;color:#e9d3b3;margin:8px 3px 2px}button:focus-visible{outline:2px solid #fff0c2;outline-offset:3px}@media(max-width:650px){.header{top:16px;left:16px;right:16px}.controls{bottom:12px;display:grid;grid-template-columns:auto 1fr;width:calc(100% - 24px);gap:7px;padding:8px}.camera-button{grid-column:1;padding:10px}.steps{grid-column:2;display:grid;grid-template-columns:1fr 1fr;gap:5px}.steps button{padding:6px 5px;font-size:12px}.help{bottom:calc(100% + 35px);font-size:11px}.controls-title p{bottom:calc(100% + 7px)}.camera{width:145px;right:12px;bottom:145px}.camera p{font-size:10px}}@media(max-height:530px){.help,.controls-title p{display:none}}
+
+/* Optional scene editor: independent of the gesture controls and collapsible. */
+.scene-editor{position:absolute;top:66px;right:20px;z-index:5;width:min(290px,calc(100vw - 24px));color:#f9e6c7;font-size:13px}
+.scene-editor summary{display:block;list-style:none;cursor:pointer;margin-left:auto;width:max-content;padding:9px 13px;border:1px solid #c69b645e;background:#20130fdb;border-radius:6px;color:#ffe8c7}
+.scene-editor summary::-webkit-details-marker{display:none}.scene-editor summary::after{content:' ▾'}.scene-editor[open] summary::after{content:' ▴'}
+.editor-panel{margin-top:6px;padding:12px;background:#201713f2;border:1px solid #be8c5170;border-radius:9px;box-shadow:0 10px 30px #0008;max-height:calc(100dvh - 178px);overflow:auto;overscroll-behavior:contain}
+.editor-lead,.editor-note{color:#e3ccb0;font-size:12px;line-height:1.5;margin:0 0 9px}.editor-note{color:#cbb7a0}
+.editor-select{display:grid;gap:5px;color:#f5e4ce}.editor-select select{width:100%;padding:7px;border:1px solid #98775d;background:#39291f;color:#fff3df;border-radius:5px;font:inherit}
+.editor-row{display:grid;grid-template-columns:50px minmax(0,1fr) 64px;align-items:center;gap:7px;margin:9px 0}.editor-row input[type=range]{width:100%;accent-color:#dda565}.editor-row input[type=number]{width:100%;padding:5px;border:1px solid #98775d;background:#39291f;color:#fff3df;border-radius:4px;font:inherit}
+.editor-actions{display:flex;gap:7px;margin-top:12px}.editor-actions button,#editor-copy{border:1px solid #a58060;background:#493024;color:#ffedcf;border-radius:5px;padding:7px;font-size:12px}#editor-export-area{margin-top:10px}#editor-export{display:block;width:100%;resize:vertical;margin:5px 0 7px;padding:6px;background:#140f0d;color:#f3dfc7;border:1px solid #967761;border-radius:4px;font:11px ui-monospace,monospace}#editor-copy-status{margin:5px 0 0}
+@media(max-width:650px){.scene-editor{top:58px;right:12px;width:min(290px,calc(100vw - 24px))}.editor-panel{max-height:calc(100dvh - 210px)}}
+
+.editor-drag{display:flex;align-items:center;gap:6px;margin:0 0 10px;color:#f5e4ce}.editor-drag input{accent-color:#dda565}#room.editor-drag-enabled{touch-action:none;cursor:grab}#room.editor-drag-enabled:active{cursor:grabbing}
+
+/* Keep the room and camera stream running while the interface is hidden. */
+.ui-hidden .header,.ui-hidden .intro,.ui-hidden .controls,.ui-hidden .scene-editor,.ui-hidden .camera{visibility:hidden}
+
+/* Camera and a landscape room form a single portrait photobooth. */
+html,body{min-height:100%;overflow:auto}
+body{display:flex;justify-content:center;align-items:center;padding:8px;background:#1a1215}
+.experience{width:min(calc(100vw - 16px),calc(100dvh - 44px),680px);height:auto;min-width:0;flex:none;overflow:visible;background:#211719;box-shadow:0 8px 40px #0008}
+.room-frame{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#1a100b}
+.camera{position:relative;inset:auto;width:100%;aspect-ratio:4/1;padding:0;overflow:hidden;border:0;border-radius:0;box-shadow:none;background:#211a20}
+.camera-view{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;background:#29212b}
+.camera-view video,.camera-view canvas{z-index:1}
+.camera-view video{object-fit:contain;opacity:0}.camera.is-active .camera-view video{opacity:1}
+.camera-view canvas{z-index:2;pointer-events:none}
+.camera-empty{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 18px),repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 18px),#2c242f;color:#ddbdc6;font-size:12px;letter-spacing:.04em}
+.camera.is-active .camera-empty{display:none}
+.camera-top{position:absolute;z-index:3;top:9px;left:12px;right:12px;margin:0;color:#fff1e7;text-shadow:0 1px 5px #000b}
+.camera-top button{width:29px;height:29px;background:#271d23a8;border:1px solid #ffffff5e;border-radius:4px}
+.camera p{position:absolute;z-index:3;bottom:6px;left:10px;right:10px;width:max-content;max-width:calc(100% - 20px);margin:0;padding:3px 7px;background:#21151fb8;border-radius:3px;color:#fae8e5;font-size:10px}
+.controls{bottom:10px;display:grid;grid-template-columns:auto 1fr;gap:6px;width:calc(100% - 20px);max-width:none;padding:7px}
+.camera-button{grid-column:1;padding:9px 7px}.steps{grid-column:2;display:grid;grid-template-columns:1fr 1fr;gap:4px}.steps button{padding:6px 4px;font-size:12px}
+.help{bottom:calc(100% + 33px);max-width:90%;font-size:10px}.controls-title p{bottom:calc(100% + 5px)}
+.header{left:12px;right:12px;top:10px}.scene-editor{top:52px;right:10px;width:min(290px,calc(100% - 20px))}.editor-panel{max-height:min(52dvh,300px)}
+.ui-hidden .camera{visibility:visible}.ui-hidden .camera-top,.ui-hidden .camera p,.ui-hidden .camera-empty span{visibility:hidden}
+@media(max-height:360px){body{align-items:flex-start}.experience{width:min(calc(100vw - 16px),320px)}}
+/* Pixel-art gesture and Christmas sticker divider. */
+.pixel-strip-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.pixel-strip{height:28px;overflow:hidden;flex:none;background:transparent;border:0;box-shadow:none;color:#ead9c9;}
+.pixel-strip-track{display:flex;width:max-content;height:100%;animation:pixel-strip-scroll 24s linear infinite;will-change:transform}
+.pixel-strip-set{display:flex;align-items:center;gap:13px;flex:none;padding-right:13px}
+.pixel-strip-set svg{display:block;width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter;shape-rendering:crispEdges;image-rendering:pixelated}
+@keyframes pixel-strip-scroll{to{transform:translateX(-33.333333%)}}
+@media (prefers-reduced-motion:reduce){.pixel-strip-track{animation:none;will-change:auto}}
+
+/* The room fills the screen; the camera is a compact picture-in-picture. */
+html,body{width:100%;height:100%;overflow:hidden}
+body{display:block;padding:0}
+.experience{width:100%;height:100dvh;overflow:hidden;box-shadow:none}
+.room-frame{position:absolute;inset:0;width:auto;aspect-ratio:auto}
+.camera{position:absolute;top:16px;left:16px;right:auto;bottom:auto;width:clamp(150px,22vw,260px);aspect-ratio:16/9;z-index:8;box-shadow:0 3px 15px #0009}
+.camera p{bottom:30px}
+.camera .pixel-strip{position:absolute;left:0;right:0;bottom:0;width:100%;height:26px;z-index:4;background:transparent;border:0;box-shadow:none;pointer-events:none}
+.header{top:16px;left:calc(clamp(150px,22vw,260px) + 28px);right:16px}
+.scene-editor{top:58px;right:12px}
+@media(min-width:651px){
+  .controls{display:flex;width:max-content;max-width:calc(100% - 24px);bottom:22px}
+  .steps{display:flex}
+  .steps button{padding:9px 13px}
+  .help{max-width:90vw}
+}
+@media(max-width:480px){
+  .camera{top:12px;left:12px}
+  .header{top:12px;left:calc(clamp(150px,22vw,260px) + 22px);right:12px}
+  .header h1{font-size:15px;letter-spacing:.10em}
+}
+
+/* Touch devices have no U key, so keep a small control toggle available. */
+.mobile-ui-toggle{display:none}
+@media (hover:none), (pointer:coarse){
+  .mobile-ui-toggle{display:block;position:absolute;z-index:12;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-width:56px;min-height:44px;padding:8px 10px;border:1px solid #e6c7a075;border-radius:6px;background:#20130fdb;color:#ffe8c7;font-size:13px}
+  .camera{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
+  .camera .pixel-strip{height:20px}.camera .pixel-strip-set svg{width:17px;height:17px}
+  .header{top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 64px);left:auto}
+  .header h1{display:none}
+  .scene-editor{top:calc(max(12px,env(safe-area-inset-top)) + 50px);right:max(12px,env(safe-area-inset-right));width:min(290px,calc(100% - 24px))}
+  .controls{bottom:max(12px,calc(env(safe-area-inset-bottom) + 8px))}
+  .steps button,.camera-button{min-height:44px;touch-action:manipulation}
+}
+
+/* A compact portrait camera on portrait phones, preserving the room as the focus. */
+@media (max-width:650px) and (orientation:portrait){
+  .camera{width:clamp(94px,25vw,110px);aspect-ratio:9/16}
+  .camera-top{justify-content:flex-end}.camera-top span,.camera p{display:none}
+}

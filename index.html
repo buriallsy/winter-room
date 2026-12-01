@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#15171a"><title>冬夜小屋</title><link rel="stylesheet" href="./style.css?v=winter-phone-heart-20261201"></head>
+<body class="ui-hidden">
+<main class="experience">
+  <button id="ui-toggle" class="mobile-ui-toggle" type="button" aria-expanded="false" aria-controls="scene-controls scene-editor">控制</button>
+  <aside class="camera" id="camera-panel" aria-label="摄像头画面">
+    <div class="camera-view">
+      <div class="camera-empty"><span>开启手势后显示摄像头画面</span></div>
+      <video id="webcam" playsinline muted></video><canvas id="overlay"></canvas>
+    </div>
+    <div class="camera-top"><span>手势预览</span><button id="camera-close" type="button" aria-label="关闭摄像头">×</button></div>
+    <p id="gesture-help">用手势装点房间</p>
+    <div class="pixel-strip" role="img" aria-label="像素手势、爱心与圣诞图案装饰">
+  <div class="pixel-strip-track">
+    <div class="pixel-strip-set" aria-hidden="true">
+      <svg><use href="#sticker-finger"/></svg><svg><use href="#sticker-star"/></svg><svg><use href="#sticker-pinch"/></svg><svg><use href="#sticker-heart"/></svg><svg><use href="#sticker-tree"/></svg><svg><use href="#sticker-star"/></svg><svg><use href="#sticker-gift"/></svg><svg><use href="#sticker-heart"/></svg><svg><use href="#sticker-finger"/></svg><svg><use href="#sticker-tree"/></svg><svg><use href="#sticker-star"/></svg><svg><use href="#sticker-pinch"/></svg>
+    </div>
+    <div class="pixel-strip-set" aria-hidden="true">
+      <svg><use href="#sticker-finger"/></svg><svg><use href="#sticker-star"/></svg><svg><use href="#sticker-pinch"/></svg><svg><use href="#sticker-heart"/></svg><svg><use href="#sticker-tree"/></svg><svg><use href="#sticker-star"/></svg><svg><use href="#sticker-gift"/></svg><svg><use href="#sticker-heart"/></svg><svg><use href="#sticker-finger"/></svg><svg><use href="#sticker-tree"/></svg><svg><use href="#sticker-star"/></svg><svg><use href="#sticker-pinch"/></svg>
+    </div>
+    <div class="pixel-strip-set" aria-hidden="true">
+      <svg><use href="#sticker-finger"/></svg><svg><use href="#sticker-star"/></svg><svg><use href="#sticker-pinch"/></svg><svg><use href="#sticker-heart"/></svg><svg><use href="#sticker-tree"/></svg><svg><use href="#sticker-star"/></svg><svg><use href="#sticker-gift"/></svg><svg><use href="#sticker-heart"/></svg><svg><use href="#sticker-finger"/></svg><svg><use href="#sticker-tree"/></svg><svg><use href="#sticker-star"/></svg><svg><use href="#sticker-pinch"/></svg>
+    </div>
+  </div>
+</div>
+  </aside>
+<!-- Pixel divider: keep the symbol definitions once per page. -->
+<svg class="pixel-strip-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="sticker-finger" viewBox="0 0 24 24">
+      <path d="M8 14V3H12V12H15V10H18V12H20V14H22V18H20V21H18V22H9V20H7V18H5V16H3V13H6V15H8Z M2 7V4H5 M2 4H7 M5 2H8"/>
+    </symbol>
+    <symbol id="sticker-pinch" viewBox="0 0 24 24">
+      <path d="M8 3H12V5H14V8H12V6H10V8H8V10H10V9H12V13H15V11H18V13H20V15H22V19H20V21H18V22H9V21H7V19H5V17H3V13H5V11H7V8H8Z M9 6V9H7"/>
+    </symbol>
+    <symbol id="sticker-heart" viewBox="0 0 24 24">
+      <path d="M3 5H9V7H11V9H13V7H15V5H21V7H23V12H21V15H19V17H17V19H15V21H9V19H7V17H5V15H3V12H1V7H3Z"/>
+    </symbol>
+    <symbol id="sticker-tree" viewBox="0 0 24 24">
+      <path d="M11 2H13V5H15V7H17V10H19V13H21V16H23V19H1V16H3V13H5V10H7V7H9V5H11Z M9 19V22H15V19 M12 1V5 M10 3H14"/>
+    </symbol>
+    <symbol id="sticker-star" viewBox="0 0 24 24">
+      <path d="M11 2H13V9H20V11H13V18H11V11H4V9H11Z M18 16H20 M19 15V17 M4 17H6 M5 16V18"/>
+    </symbol>
+    <symbol id="sticker-gift" viewBox="0 0 24 24">
+      <path d="M3 9H21V12H20V21H4V12H3Z M3 12H21 M11 9V21 M13 9V21 M11 9H8V7H6V5H8V4H10V6H12 M13 9H16V7H18V5H16V4H14V6H12"/>
+    </symbol>
+  </defs>
+</svg>
+  <div class="room-frame">
+  <canvas id="room" aria-label="冬夜客厅，落地窗旁的圣诞树"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+  <header class="header"><div><p class="eyebrow">一个小小的圣诞夜</p><h1>冬夜小屋</h1></div><button type="button" id="reset" class="quiet">重新开始</button></header>
+  <section class="intro" aria-labelledby="scene-title"><p class="small">WELCOME HOME</p><h2 id="scene-title">把圣诞带进房间</h2><p>窗外正在下雪，房间里等着一点魔法。</p></section>
+  <section class="controls" id="scene-controls" aria-label="场景控制"><div class="controls-title"><div><span class="control-label">装点这个夜晚</span><p id="hint">从一棵圣诞树开始吧</p></div><button id="camera-toggle" type="button" class="camera-button">开启手势</button></div><div class="steps"><button type="button" data-stage="1"><span>🎄</span> 圣诞树</button><button type="button" data-stage="2"><span>✦</span> 点亮彩灯</button><button type="button" data-stage="3"><span>🎁</span> 放上礼物</button><button type="button" data-stage="4"><span>🦌</span> 小鹿和小猫</button></div><p class="help" id="status" role="status">点击按钮装点房间，或者开启摄像头使用手势。</p></section>
+  <details class="scene-editor" id="scene-editor">
+    <summary>调整场景</summary>
+    <div class="editor-panel">
+      <p class="editor-lead">点住画面中的物件拖动，或用滑杆和数字细调。收起面板后仍可拖动；取消下方勾选可关闭拖动。调整自动保存在当前浏览器。</p>
+      <label class="editor-drag" id="editor-drag-option"><input type="checkbox" id="editor-drag-enabled" checked> 直接拖动画面中的物件</label>
+      <label class="editor-select">调整对象
+        <select id="editor-object">
+          <option value="bookshelf">书架</option><option value="rightWindow">右侧窗户</option>
+          <option value="plant">圣诞花圈</option><option value="sofa">沙发</option>
+          <option value="tree">圣诞树（含礼物）</option><option value="camera">镜头广角</option>
+        </select>
+      </label>
+      <div id="editor-position">
+        <p class="editor-note">X 为左右，Z 为前后，Y 为高低；可微调或直接输入数值。</p>
+        <label class="editor-row"><span>左右 X</span><input type="range" id="editor-x-range" step="0.05"><input type="number" id="editor-x-number" step="0.05" aria-label="左右 X 坐标"></label>
+        <label class="editor-row"><span>前后 Z</span><input type="range" id="editor-z-range" step="0.05"><input type="number" id="editor-z-number" step="0.05" aria-label="前后 Z 坐标"></label>
+        <label class="editor-row"><span>高低 Y</span><input type="range" id="editor-y-range" step="0.05"><input type="number" id="editor-y-number" step="0.05" aria-label="高低 Y 坐标"></label>
+      </div>
+      <div id="editor-camera" hidden>
+        <p class="editor-note">数值越大，看到的场景越宽；0 为原来的广角。</p>
+        <label class="editor-row"><span>广角</span><input type="range" id="editor-fov-range" min="-18" max="25" step="1"><input type="number" id="editor-fov-number" min="-18" max="25" step="1" aria-label="广角调整量"></label>
+      </div>
+      <div class="editor-actions"><button type="button" id="editor-reset">恢复初始布置</button><button type="button" id="editor-export-toggle">查看位置数据</button></div>
+      <div id="editor-export-area" hidden><label for="editor-export">位置数据</label><textarea id="editor-export" readonly rows="4" spellcheck="false"></textarea><button type="button" id="editor-copy">复制位置数据</button><p id="editor-copy-status" role="status" class="editor-note"></p></div>
+    </div>
+  </details>
+  </div>
+</main><script type="importmap">{"imports":{"three":"./three.module.js"}}</script><script type="module" src="./main.js?v=winter-phone-heart-20261201"></script></body></html>
