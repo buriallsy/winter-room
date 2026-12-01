@@ -754,9 +754,9 @@ export function createRoom(THREE, canvas) {
     box(topper,starBorder,x,y,0,ps*1.04,ps*1.04,.12);
     box(topper,starGold,x,y,.065,ps*.94,ps*.94,.015);
   }
-  // Three fine strings wind down the tree and gently cross each other.
+  // Four fine strings wind down the tree and gently cross each other.
   const treeBulbs=new THREE.Group();tree.add(treeBulbs);
-  const strandCount=3,stringSegments=640,bulbCount=105,strings=[],bulbs=[],stringBaubles=[];
+  const strandCount=4,stringSegments=640,bulbCount=120,strings=[],bulbs=[],stringBaubles=[],glimmers=[];
   function stringPoint(t,strand){
     const side=strand===0?-1:1,edge=Math.sin(Math.PI*t);
     // Slightly uneven drape and winding speed keep the strands naturally loose.
@@ -764,12 +764,18 @@ export function createRoom(THREE, canvas) {
     const treeT=(y-treeBottom)/treeHeight;
     const weave=.22+.52*Math.sin(t*Math.PI*4-.6)+.13*Math.sin(t*Math.PI*7+.4);
     const radius=.14+1.30*(1-treeT)+.07+side*.012*Math.sin(t*Math.PI*4+.2)+edge*.025*Math.sin(t*Math.PI*11+strand);
-    const angle=1.6+t*Math.PI*2*5.8+.72*Math.sin(t*Math.PI*2.36)+.32*Math.sin(t*Math.PI*7.4+strand*.9)+side*weave+(strand===2?1.10+.25*Math.sin(t*Math.PI*3+.4):0);
+    const angle=1.6+t*Math.PI*2*5.8+.72*Math.sin(t*Math.PI*2.36)+.32*Math.sin(t*Math.PI*7.4+strand*.9)+side*weave+(strand===2?1.10+.25*Math.sin(t*Math.PI*3+.4):strand===3?2.95+.22*Math.sin(t*Math.PI*3.5+.9):0);
     return [Math.cos(angle)*radius,y,Math.sin(angle)*radius];
   }
   const warmBulb=new THREE.MeshBasicMaterial({color:0xffc064,toneMapped:false});materials.push(warmBulb);
   const bulbCord=mat(0xb99458);
   const warmHalo=new THREE.SpriteMaterial({map:haloTex,color:0xffb94f,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending});materials.push(warmHalo);
+  // Share bulb geometry across the extra lights to keep mobile rendering light.
+  const bulbMeshes=new THREE.InstancedMesh(cube,warmBulb,strandCount*bulbCount);
+  const socketMeshes=new THREE.InstancedMesh(cube,bulbCord,strandCount*bulbCount);
+  bulbMeshes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);socketMeshes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  bulbMeshes.frustumCulled=false;socketMeshes.frustumCulled=false;treeBulbs.add(bulbMeshes,socketMeshes);
+  const bulbPart=new THREE.Object3D(),socketPart=new THREE.Object3D();
   for(let strand=0;strand<strandCount;strand++){
     const positions=new Float32Array((stringSegments+1)*3);
     for(let i=0;i<=stringSegments;i++){
@@ -779,13 +785,20 @@ export function createRoom(THREE, canvas) {
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setDrawRange(0,0);geometries.push(geo);
     const material=new THREE.LineBasicMaterial({color:strand===0?0xffcf82:0xffd99a,transparent:true,opacity:.24,depthWrite:false});materials.push(material);
     treeBulbs.add(new THREE.Line(geo,material));strings.push({geo,material,strand});
+    // Uneven gaps form small clusters and breathing room along each wire.
+    const gaps=Array.from({length:bulbCount},(_,i)=>{
+      const variation=.5+.5*Math.sin(i*2.17+strand*1.1);
+      return (.30+1.35*variation*variation)*(.70+.55*(.5+.5*Math.sin(i*.19+strand*1.3)));
+    });
+    const totalGap=gaps.reduce((sum,gap)=>sum+gap,0);let traveled=0;
     for(let i=0;i<bulbCount;i++){
-      const seed=(i+.42+strand*.16+.36*Math.sin(i*2.17+strand*1.1))/bulbCount;
-      const t=Math.max(.001,Math.min(.999,seed+.014*Math.sin(seed*Math.PI*6+strand*.8)*Math.sin(Math.PI*seed))),[x,y,z]=stringPoint(t,strand),holder=new THREE.Group();holder.position.set(x,y,z);
-      box(holder,bulbCord,0,-.012,0,.009,.024,.009);
-      const size=.024+.010*(.5+.5*Math.sin(i*2.73+strand)),bulb=box(holder,warmBulb,0,-.030,0,size,size,size);
-      if(i%3===0){const glimmer=new THREE.Sprite(warmHalo);glimmer.position.set(0,-.030,.01);glimmer.scale.set(.065,.065,1);holder.add(glimmer);}
-      holder.visible=false;treeBulbs.add(holder);bulbs.push({holder,bulb,t,phase:i*1.71+strand*1.4,size});
+      const t=(traveled+gaps[i]*.5)/totalGap;traveled+=gaps[i];
+      const [x,y,z]=stringPoint(t,strand),size=.024+.010*(.5+.5*Math.sin(i*2.73+strand));
+      bulbs.push({x,y,z,t,phase:i*1.71+strand*1.4,size});
+      if(i%4===0){
+        const sprite=new THREE.Sprite(warmHalo);sprite.position.set(x,y-.030,z+.01);sprite.scale.set(.065,.065,1);
+        sprite.visible=false;treeBulbs.add(sprite);glimmers.push({sprite,t});
+      }
     }
     // Tiny stepped red and gold baubles hang directly from the light strand.
     for(let i=0;i<9;i++){
@@ -889,10 +902,14 @@ export function createRoom(THREE, canvas) {
       string.material.opacity=.23+.025*Math.sin(now*.0015+string.strand*.8);
     }
     for(const item of stringBaubles)item.holder.visible=progress>=item.t;
-    for(const item of bulbs){
-      item.holder.visible=progress>=item.t;
-      if(item.holder.visible)item.bulb.scale.setScalar(item.size*(.92+.08*Math.sin(now*.004+item.phase)));
+    for(const {sprite,t} of glimmers)sprite.visible=progress>=t;
+    for(let i=0;i<bulbs.length;i++){
+      const item=bulbs[i],visible=progress>=item.t;
+      const size=visible?item.size*(.92+.08*Math.sin(now*.004+item.phase)):0;
+      bulbPart.position.set(item.x,item.y-.030,item.z);bulbPart.scale.setScalar(size);bulbPart.updateMatrix();bulbMeshes.setMatrixAt(i,bulbPart.matrix);
+      socketPart.position.set(item.x,item.y-.012,item.z);socketPart.scale.set(visible?.009:0,visible?.024:0,visible?.009:0);socketPart.updateMatrix();socketMeshes.setMatrixAt(i,socketPart.matrix);
     }
+    bulbMeshes.instanceMatrix.needsUpdate=true;socketMeshes.instanceMatrix.needsUpdate=true;
   }
   // Three intertwined trails connect square particles into luminous filaments.
   // They are attached to the tree, so manual positioning moves the effect too.
@@ -966,15 +983,14 @@ export function createRoom(THREE, canvas) {
     box(fallback,m.gold,w*.13,h+.07,0,w*.19,.10,.09);
     loadModel('./assets/holiday/'+asset,g,model=>{keepVoxelPaletteCrisp(model);fitBox(model,w,h,d);},fallback);
   }
-  // Black and ivory presentation boxes with gold ribbons and stepped bows.
-  const giftBlack=mat(0x18191b),giftLid=mat(0x29282a),giftEdge=mat(0x3a3431);
+  // Ivory presentation boxes with gold ribbons and stepped bows.
   const giftWhite=mat(0xeee9e0),giftWhiteLid=mat(0xfff8eb),giftWhiteEdge=mat(0xd0c4b4);
   const giftGold=mat(0xc49b4d,{metalness:.45,roughness:.42}),giftGoldLight=mat(0xe6ca80,{metalness:.35,roughness:.4});
-  function luxuryPresent(x,z,w,h,d,rotation=0,ivory=false){
+  function luxuryPresent(x,z,w,h,d,rotation=0){
     const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;gifts.add(g);
-    box(g,ivory?giftWhite:giftBlack,0,h*.48,0,w,h*.96,d);
-    box(g,ivory?giftWhiteLid:giftLid,0,h*.95,0,w*1.045,h*.10,d*1.045);
-    box(g,ivory?giftWhiteEdge:giftEdge,0,h*.99,0,w*1.03,.012,d*1.03);
+    box(g,giftWhite,0,h*.48,0,w,h*.96,d);
+    box(g,giftWhiteLid,0,h*.95,0,w*1.045,h*.10,d*1.045);
+    box(g,giftWhiteEdge,0,h*.99,0,w*1.03,.012,d*1.03);
     for(const side of [-1,1]){
       box(g,giftGold,0,h*.48,side*(d*.5+.006),w*.105,h*.96,.012);
       box(g,giftGold,side*(w*.5+.006),h*.48,0,.012,h*.96,d*.105);
@@ -993,7 +1009,7 @@ export function createRoom(THREE, canvas) {
   }
   present(-.86,.22,.43,.48,.43,m.red,'gift_red_gold.glb',-.12);
   luxuryPresent(-.41,.68,.56,.28,.44,.12);
-  luxuryPresent(.17,.52,.42,.57,.40,-.15,true);
+  luxuryPresent(.17,.52,.42,.57,.40,-.15);
   present(.68,.16,.37,.36,.38,m.red,'gift_red_gold.glb',.18);
   present(-.52,-.34,.33,.29,.31,m.blue,'gift_blue_dots.glb',.08);
   present(.39,-.36,.40,.27,.34,m.red,'gift_red_gold.glb',-.11);
@@ -1005,7 +1021,7 @@ export function createRoom(THREE, canvas) {
   present(.32,.99,.38,.16,.31,m.red,'gift_red_gold.glb',.08);
   present(-.15,1.06,.26,.20,.25,m.green,'gift_green_stripes.glb',-.17);
   present(.76,.94,.26,.30,.25,m.cream,'gift_gold_long.glb',.22);
-  luxuryPresent(1.34,.55,.24,.18,.24,-.12,true);
+  luxuryPresent(1.34,.55,.24,.18,.24,-.12);
   // A paper gift bag brings in a different silhouette and small square handles.
   const bag=new THREE.Group();bag.position.set(-.94,0,-.20);gifts.add(bag);
   box(bag,m.red,0,.29,0,.33,.58,.21);
