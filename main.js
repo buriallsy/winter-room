@@ -1,6 +1,6 @@
 import * as THREE from './three.module.js';
-import { createRoom } from './room.js?v=winter-four-strands-20261201';
-import { createGestureController } from './gestures.js?v=winter-snowflakes-20261201';
+import { createRoom } from './room.js?v=winter-fist-pink-20261201';
+import { createGestureController } from './gestures.js?v=winter-fist-pink-20261201';
 import { createSceneEditor } from './editor.js?v=winter-wider-windows-20261201';
 
 const roomCanvas = document.querySelector('#room');
@@ -44,7 +44,7 @@ const gestures = createGestureController({
   },
   onAction: action => {
     if (action === 'tree') setStage(Math.max(stage, 1));
-    if (action === 'lights') setStage(Math.max(stage, 2));
+    if (action === 'lights' && stage >= 1) setStage(Math.max(stage, 2));
     if (action === 'gifts') setStage(Math.max(stage, 3));
     if (action === 'deer') setStage(4);
     if (action === 'reset') setStage(0);
@@ -58,7 +58,7 @@ function stopCamera() {
 cameraToggle.addEventListener('click', async () => {
   if (gestures.active || cameraStarting) { stopCamera(); return; }
   cameraStarting = true; cameraToggle.disabled = true;
-  instructions.textContent = '画圈：树 · 捏合：灯 · 双手张开：礼物 · 脸旁单手半心或双手比心：小鹿和小猫';
+  instructions.textContent = '画圈：树 · 握拳：灯 · 双手张开：礼物 · 脸旁单手半心或双手比心：小鹿和小猫';
   try { await gestures.start(); if (gestures.active) cameraToggle.textContent = '关闭手势'; }
   catch { cameraPanel.classList.remove('is-active'); }
   finally { cameraStarting = false; cameraToggle.disabled = false; cameraToggle.textContent = gestures.active ? '关闭手势' : '开启手势'; }

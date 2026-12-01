@@ -964,7 +964,7 @@ export function createRoom(THREE, canvas) {
         const angle=direction*t*Math.PI*7+phase;
         const j=i*3;trail.positions[j]=Math.cos(angle)*radius;trail.positions[j+1]=y;trail.positions[j+2]=Math.sin(angle)*radius;
         const intensity=envelope*Math.pow(k,1.25)*(t>0?1:0);
-        trail.colors[j]=intensity;trail.colors[j+1]=intensity*.62;trail.colors[j+2]=intensity*.22;
+        trail.colors[j]=intensity;trail.colors[j+1]=intensity*.78;trail.colors[j+2]=intensity*.90;
       }
       trail.geo.attributes.position.needsUpdate=true;trail.geo.attributes.color.needsUpdate=true;
     }
@@ -1103,7 +1103,7 @@ export function createRoom(THREE, canvas) {
     updateDeer(dt);
     treeProgress=target>=1?Math.min(1,treeProgress+dt*.27):Math.max(0,treeProgress-dt*.85);
     const treeReady=treeProgress>.82;
-    lightProgress=target>=2 && treeReady?Math.min(1,lightProgress+dt/2.7):Math.max(0,lightProgress-dt*1.2);giftProgress=ease(giftProgress,target>=3 && treeReady?1:0,3);deerProgress=ease(deerProgress,target>=4 && treeReady?1:0,3);
+    lightProgress=target>=2 && treeProgress>=.995?Math.min(1,lightProgress+dt/2.7):Math.max(0,lightProgress-dt*1.2);giftProgress=ease(giftProgress,target>=3 && treeReady?1:0,3);deerProgress=ease(deerProgress,target>=4 && treeReady?1:0,3);
     tree.visible=treeProgress>.005;tree.scale.set(1.25,1.20,1.25);
     updateFirGrowth(treeProgress,target>=1);
     treeBulbs.visible=lightProgress>.001;updateTreeLights(lightProgress,now,target>=2);

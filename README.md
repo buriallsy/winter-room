@@ -1,8 +1,6 @@
 # 冬夜小屋
 
-浏览器里的像素风圣诞客厅。房间、树、彩灯和礼物由 Three.js 渲染，MediaPipe Hands 识别摄像头手势。
-
-在线试玩：https://shuyu-winter-room.hazyvale4.chatgpt.site/
+浏览器里的方块风格圣诞客厅。房间、树、彩灯和礼物由 Three.js 渲染，MediaPipe Hands 识别摄像头手势。原来的点阵圣诞树文件保留在上一级目录。
 
 ## 本地预览
 
@@ -10,7 +8,7 @@
 
 - 界面默认隐藏，电脑按 U、手机点击右上角「控制」显示或隐藏界面；手势识别不会因此停止。
 - 点击「圣诞树」「点亮彩灯」「放上礼物」「召唤小鹿」，可逐步布置房间。
-- 点击「开启手势」，允许摄像头权限。食指顺时针画圈召唤树，拇指和食指捏合点亮彩灯，双手张开出现礼物，脸旁的单手半心或双手比心召唤小鹿；食指逆时针画圈重置。
+- 点击「开启手势」，允许摄像头权限。食指顺时针画圈召唤树，握拳点亮彩灯，双手张开出现礼物，脸旁的单手半心或双手比心召唤小鹿；食指逆时针画圈重置。
 - 「重新开始」会清除布置；关闭手势会停止摄像头。
 
 Three.js 已放在本目录；首次开启手势时 MediaPipe 从 jsDelivr 加载，需要联网。手势识别受光线、摄像头视角和设备性能影响，按钮也可以直接体验。摄像头图像由浏览器处理。
@@ -23,7 +21,6 @@ Three.js 已放在本目录；首次开启手势时 MediaPipe 从 jsDelivr 加�
 
 ## 使用的素材
 
-- 小猫：[Pet Cats Pack](https://luizmelo.itch.io/pet-cat-pack)（CC0）；像素小鹿：[Animated Wild Animals](https://opengameart.org/content/animated-wild-animals)（CC0）。
 - 礼盒：[Voxel Christmas & Winter Holidays 免费版](https://zaddyfi.itch.io/winter-holidays)（CC0）；许可证在 `assets/holiday/LICENSE.txt`。
 - 圣诞树、沙发、茶几、书架和室内陈设采用方块几何与像素纹理；窗外风景采用二维像素画，窗框、飘雪和光源保留在场景中。
 

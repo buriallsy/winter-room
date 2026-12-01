@@ -19,12 +19,12 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
   const bones = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
   let hands = null, stream = null, active = false, starting = false;
   let runId = 0, raf = 0, lastVideo = -1, busy = false, tracker = null;
-  let pinchStart = 0, pinchFired = false, openStart = 0, openFired = false;
+  let fistStart = 0, fistFired = false, openStart = 0, openFired = false;
   let heartStart = 0, heartFired = false;
   let lastSeen = 0, lastAction = 0;
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const resetRecognition = () => {
-    pinchStart = 0; pinchFired = false; openStart = 0; openFired = false;
+    fistStart = 0; fistFired = false; openStart = 0; openFired = false;
     heartStart = 0; heartFired = false;
     tracker?.reset();
   };
@@ -116,7 +116,7 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
     if (heart) {
       if (!heartStart) heartStart = now;
       if (!heartFired && now - heartStart >= (singleHeart ? 650 : 450) && tell('deer', now)) heartFired = true;
-      openStart = 0; openFired = false; pinchStart = 0; tracker?.reset();
+      openStart = 0; openFired = false; fistStart = 0; fistFired = false; tracker?.reset();
       return;
     }
     heartStart = 0; heartFired = false;
@@ -126,25 +126,29 @@ export function createGestureController({ video, overlay, onStatus = () => {}, o
     if (bothOpen) {
       if (!openStart) openStart = now;
       if (!openFired && now - openStart >= 450 && tell('gifts', now)) openFired = true;
-      pinchStart = 0; tracker?.reset();
+      fistStart = 0; fistFired = false; tracker?.reset();
       return;
     }
     openStart = 0; openFired = false;
     const p = found[0];
     const palm = Math.max(distance(p[0], p[9]), .04);
-    const pinch = distance(p[4], p[8]) / palm;
-    if (pinch < .28) {
-      if (!pinchStart) pinchStart = now;
-      if (!pinchFired && now - pinchStart >= 220 && tell('lights', now)) pinchFired = true;
+    // A fist needs a curled index and at least two other curled fingers. This
+    // separates it from pointing or touching the thumb and index together.
+    const folded = i => distance(p[i], p[0]) <= distance(p[i - 2], p[0]) + palm * .08;
+    const fist = folded(8) && [12, 16, 20].filter(folded).length >= 2 &&
+      distance(p[8], p[5]) < palm * 1.05 && Math.min(distance(p[4], p[8]), distance(p[4], p[12])) < palm * .70;
+    if (fist) {
+      if (!fistStart) fistStart = now;
+      if (!fistFired && now - fistStart >= 500 && tell('lights', now)) fistFired = true;
       tracker?.reset();
       return;
     }
-    if (pinch > .43) { pinchStart = 0; pinchFired = false; }
-    // A separated thumb and index finger permits the same circle tracker as the original project.
-    if (pinch > .43) {
+    fistStart = 0; fistFired = false;
+    // Trace circles only while the index finger is extended.
+    if (!folded(8)) {
       const result = tracker?.add(1 - p[8].x, p[8].y, now);
       if (result) tell(result.direction === 'clockwise' ? 'tree' : 'reset', now);
-    }
+    } else tracker?.reset();
   }
   function stop() {
     active = false; starting = false; runId++;
